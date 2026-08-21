@@ -1,5 +1,5 @@
 name: Profile Language Metrics
-description: Generate a GitHub profile-ready SVG showing aggregate source lines by language.
+description: Generate a polished GitHub profile SVG with aggregate source-line metrics by language.
 author: Ryan VerWey
 
 branding:
@@ -20,7 +20,7 @@ inputs:
     required: false
     default: ""
   include_private:
-    description: Include private repositories as aggregate-only metrics. Requires a PAT with repo access.
+    description: Include private repositories as aggregate-only metrics. Requires a PAT with read access.
     required: false
     default: "false"
   exclude_repos:
