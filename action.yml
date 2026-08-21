@@ -1,0 +1,65 @@
+name: Profile Language Metrics
+description: Generate a GitHub profile-ready SVG showing aggregate source lines by language.
+author: Ryan VerWey
+
+branding:
+  icon: bar-chart-2
+  color: green
+
+inputs:
+  github_user_name:
+    description: GitHub username to scan. Defaults to the repository owner.
+    required: false
+    default: ""
+  output_path:
+    description: Path where the generated SVG should be written.
+    required: false
+    default: assets/language-metrics.svg
+  token:
+    description: Optional GitHub token. Required when include_private is true.
+    required: false
+    default: ""
+  include_private:
+    description: Include private repositories as aggregate-only metrics. Requires a PAT with repo access.
+    required: false
+    default: "false"
+  exclude_repos:
+    description: Comma-separated repository names to exclude.
+    required: false
+    default: ""
+  title:
+    description: Small eyebrow label shown above the total line count.
+    required: false
+    default: LANGUAGE MIX
+  show_private_note:
+    description: Show the aggregate-only private repository note when private repos are included.
+    required: false
+    default: "true"
+
+outputs:
+  svg_path:
+    description: Path to the generated SVG.
+    value: ${{ steps.generate.outputs.svg_path }}
+  markdown:
+    description: Markdown snippet for embedding the SVG in a profile README.
+    value: ${{ steps.generate.outputs.markdown }}
+
+runs:
+  using: composite
+  steps:
+    - id: generate
+      shell: bash
+      env:
+        LANGUAGE_METRICS_OWNER: ${{ inputs.github_user_name }}
+        LANGUAGE_METRICS_OUTPUT: ${{ inputs.output_path }}
+        LANGUAGE_METRICS_TOKEN: ${{ inputs.token }}
+        LANGUAGE_METRICS_INCLUDE_PRIVATE: ${{ inputs.include_private }}
+        LANGUAGE_METRICS_EXCLUDED_REPOS: ${{ inputs.exclude_repos }}
+        LANGUAGE_METRICS_TITLE: ${{ inputs.title }}
+        LANGUAGE_METRICS_SHOW_PRIVATE_NOTE: ${{ inputs.show_private_note }}
+      run: |
+        python3 "$GITHUB_ACTION_PATH/src/profile_language_metrics.py"
+        {
+          echo "svg_path=${LANGUAGE_METRICS_OUTPUT}"
+          echo "markdown=<img src=\"./${LANGUAGE_METRICS_OUTPUT}\" alt=\"Language metrics\" width=\"100%\" />"
+        } >> "$GITHUB_OUTPUT"
